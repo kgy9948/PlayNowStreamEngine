@@ -203,6 +203,25 @@ NvPairingManager::saltPin(const QByteArray& salt, QString pin)
     return QByteArray().append(salt).append(pin.toUtf8());
 }
 
+// PlayNow Stream: hosts without /unpair answer 404 (which used to hide the real result), and keep a failed attempt
+// until an out-of-order step arrives, so the next try with the right PIN would hang. Clear it both ways.
+static void abortPairing(NvHTTP& http)
+{
+    for (auto step : {std::make_pair("unpair", ""), std::make_pair("pair", "devicename=roth&updateState=1&clientpairingsecret=00")}) {
+        try {
+            http.openConnectionToString(http.m_BaseUrlHttp, step.first, step.second, REQUEST_TIMEOUT_MS);
+        } catch (...) {
+        }
+    }
+}
+
+// PlayNow Stream: the name the host lists this PC under
+static QString pnsDeviceName()
+{
+    QString name = qEnvironmentVariable("PNS_DEVICE");
+    return name.isEmpty() ? QString("roth") : QString::fromLatin1(QUrl::toPercentEncoding(name));
+}
+
 NvPairingManager::PairState
 NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverCert)
 {
@@ -232,7 +251,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
 
     QString getCert = m_Http.openConnectionToString(m_Http.m_BaseUrlHttp,
                                                     "pair",
-                                                    "devicename=roth&updateState=1&phrase=getservercert&salt=" +
+                                                    "devicename=" + pnsDeviceName() + "&updateState=1&phrase=getservercert&salt=" +
                                                     salt.toHex() + "&clientcert=" + IdentityManager::get()->getCertificate().toHex(),
                                                     0);
     NvHTTP::verifyResponseStatus(getCert);
@@ -245,7 +264,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     QByteArray serverCertStr = NvHTTP::getXmlStringFromHex(getCert, "plaincert");
     if (serverCertStr.isEmpty()) {
         qCritical() << "Server likely already pairing";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::ALREADY_IN_PROGRESS;
     }
 
@@ -254,7 +273,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
         Q_ASSERT(!unverifiedServerCert.isNull());
 
         qCritical() << "Failed to parse plaincert";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
@@ -273,14 +292,14 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     if (NvHTTP::getXmlString(challengeXml, "paired") != "1")
     {
         qCritical() << "Failed pairing at stage #2";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
     QByteArray challengeResponseData = decrypt(m_Http.getXmlStringFromHex(challengeXml, "challengeresponse"), aesKey);
     if (challengeResponseData.size() < hashLength) {
         qCritical() << "Invalid challengeresponse at stage #2";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
@@ -304,14 +323,14 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     if (NvHTTP::getXmlString(respXml, "paired") != "1")
     {
         qCritical() << "Failed pairing at stage #3";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
     QByteArray pairingSecret = NvHTTP::getXmlStringFromHex(respXml, "pairingsecret");
     if (pairingSecret.size() <= 16) {
         qCritical() << "Invalid pairingsecret at stage #3";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
@@ -323,7 +342,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
                          serverCertStr))
     {
         qCritical() << "MITM detected";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
@@ -334,7 +353,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     if (QCryptographicHash::hash(expectedResponseData, hashAlgo) != serverResponse)
     {
         qCritical() << "Incorrect PIN";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::PIN_WRONG;
     }
 
@@ -351,7 +370,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     if (NvHTTP::getXmlString(secretRespXml, "paired") != "1")
     {
         qCritical() << "Failed pairing at stage #4";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 
@@ -363,7 +382,7 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     if (NvHTTP::getXmlString(pairChallengeXml, "paired") != "1")
     {
         qCritical() << "Failed pairing at stage #5";
-        m_Http.openConnectionToString(m_Http.m_BaseUrlHttp, "unpair", nullptr, REQUEST_TIMEOUT_MS);
+        abortPairing(m_Http);
         return PairState::FAILED;
     }
 

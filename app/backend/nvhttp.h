@@ -113,6 +113,12 @@ public:
 
     explicit NvHTTP(NvComputer* computer, QNetworkAccessManager* nam = nullptr);
 
+    // PlayNow Stream: extra query parameters for launch / resume (virtual display, scale)
+    static QString s_ExtraLaunchParams;
+
+    void
+    postText(QString command, QString arguments, QByteArray body);
+
     static
     int
     getCurrentGame(QString serverInfo);

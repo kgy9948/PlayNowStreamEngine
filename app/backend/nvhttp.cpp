@@ -24,6 +24,8 @@
 #define XML_NAME_EQUALS(x, y) ((x) == (u##y))
 #endif
 
+QString NvHTTP::s_ExtraLaunchParams;
+
 NvHTTP::NvHTTP(NvAddress address, uint16_t httpsPort, QSslCertificate serverCert, bool useTrueUid, QNetworkAccessManager* nam) :
     m_Nam(nam ? nam : new QNetworkAccessManager(this)),
     m_ServerCert(serverCert),
@@ -234,6 +236,7 @@ NvHTTP::startApp(QString verb,
                                    "&remoteControllersBitmap="+QString::number(gamepadMask)+
                                    "&gcmap="+QString::number(gamepadMask)+
                                    "&gcpersist="+QString::number(persistGameControllersOnDisconnect ? 1 : 0)+
+                                   s_ExtraLaunchParams+
                                    LiGetLaunchUrlQueryParameters(),
                                    LAUNCH_TIMEOUT_MS);
 
@@ -476,6 +479,37 @@ NvHTTP::openConnectionToString(QUrl baseUrl,
     delete reply;
 
     return ret;
+}
+
+void
+NvHTTP::postText(QString command, QString arguments, QByteArray body)
+{
+    QUrl url(m_BaseUrlHttps);
+    url.setPath("/" + command);
+    url.setQuery(arguments);
+
+    QNetworkRequest request(url);
+    request.setSslConfiguration(IdentityManager::get()->getSslConfig());
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "text/plain; charset=utf-8");
+    request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+
+    auto sslErrorsConnection = connect(m_Nam, &QNetworkAccessManager::sslErrors, this, &NvHTTP::handleSslErrors);
+    QNetworkReply* reply = m_Nam->post(request, body);
+    QEventLoop loop;
+    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &loop, &QEventLoop::quit);
+    QTimer::singleShot(REQUEST_TIMEOUT_MS, &loop, &QEventLoop::quit);
+    loop.exec(QEventLoop::ExcludeUserInputEvents);
+    if (!reply->isFinished()) {
+        reply->abort();
+    }
+    disconnect(sslErrorsConnection);
+    auto error = reply->error();
+    QString text = reply->errorString();
+    delete reply;
+    if (error != QNetworkReply::NoError) {
+        throw QtNetworkReplyException(error, text);
+    }
 }
 
 QNetworkReply*

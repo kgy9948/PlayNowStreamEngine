@@ -140,7 +140,7 @@ void StreamingPreferences::reload()
     framePacing = settings.value(SER_FRAMEPACING, false).toBool();
     connectionWarnings = settings.value(SER_CONNWARNINGS, true).toBool();
     configurationWarnings = settings.value(SER_CONFWARNINGS, true).toBool();
-    richPresence = settings.value(SER_RICHPRESENCE, true).toBool();
+    richPresence = settings.value(SER_RICHPRESENCE, false).toBool();
     gamepadMouse = settings.value(SER_GAMEPADMOUSE, true).toBool();
     detectNetworkBlocking = settings.value(SER_DETECTNETBLOCKING, true).toBool();
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
@@ -208,6 +208,9 @@ bool StreamingPreferences::retranslate()
 
     QTranslator* newTranslator = new QTranslator();
     QString languageSuffix = getSuffixFromLanguage(language);
+    if (qEnvironmentVariableIsSet("PNS_LANG")) {
+        languageSuffix = qEnvironmentVariable("PNS_LANG");
+    }
 
     // Remove the old translator, even if we can't load a new one.
     // Otherwise we'll be stuck with the old translated values instead

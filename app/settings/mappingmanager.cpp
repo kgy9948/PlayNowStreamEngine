@@ -16,11 +16,7 @@ MappingManager::MappingManager()
 {
     QSettings settings;
 
-    // Load updated mappings from the Internet once per Moonlight launch
-    if (s_MappingFetcher == nullptr) {
-        s_MappingFetcher = new MappingFetcher();
-        s_MappingFetcher->start();
-    }
+    // PlayNow Stream: only the bundled gamepad list is used (no download at each start)
 
     // First load existing saved mappings. This ensures the user's
     // hints can always override the old data.

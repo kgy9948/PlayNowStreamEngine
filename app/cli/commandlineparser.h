@@ -14,6 +14,7 @@ public:
         QuitRequested,
         PairRequested,
         ListRequested,
+        BridgeRequested,
     };
 
     GlobalCommandLineParser();
@@ -63,8 +64,10 @@ public:
 
     QString getHost() const;
     QString getAppName() const;
+    QString getSpec() const { return m_Spec; }
 
 private:
+    QString m_Spec;
     QString m_Host;
     QString m_AppName;
     QMap<QString, StreamingPreferences::WindowMode> m_WindowModeMap;

@@ -86,6 +86,7 @@ Item {
             // focus on the dialog which would impact gamepad
             // users.
             if (streamSegueErrorDialog.text) {
+                streamSegueErrorDialog.text = streamSegueErrorDialog.text.replace(/Moonlight/g, "PlayNow Stream")
                 streamSegueErrorDialog.quitAfter = quitAfter
                 streamSegueErrorDialog.open()
             }

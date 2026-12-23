@@ -1,3 +1,5 @@
+> **This is a modified Moonlight used by PlayNow Stream. See [PNS.md](PNS.md) for what is different.** The original README follows.
+
 # Moonlight PC
 
 [Moonlight PC](https://moonlight-stream.org) is an open source PC client for NVIDIA GameStream and [Sunshine](https://github.com/LizardByte/Sunshine).

@@ -192,6 +192,8 @@ GlobalCommandLineParser::ParseResult GlobalCommandLineParser::parse(const QStrin
                 return PairRequested;
             } else if (action == "list") {
                 return ListRequested;
+            } else if (action == "bridge") {
+                return BridgeRequested;
             }
         }
 
@@ -371,6 +373,7 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     parser.addChoiceOption("capture-system-keys", "capture system key combos", m_CaptureSysKeysModeMap.keys());
     parser.addChoiceOption("video-codec", "video codec", m_VideoCodecMap.keys());
     parser.addChoiceOption("video-decoder", "video decoder", m_VideoDecoderMap.keys());
+    parser.addValueOption("spec", "PlayNow Stream session file");
 
     if (!parser.parse(args)) {
         parser.showError(parser.errorText());
@@ -500,6 +503,8 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     if (parser.isSet("video-codec")) {
         preferences->videoCodecConfig = mapValue(m_VideoCodecMap, parser.getChoiceOptionValue("video-codec"));
     }
+
+    m_Spec = parser.value("spec");
 
     // Resolve --video-decoder option
     if (parser.isSet("video-decoder")) {
