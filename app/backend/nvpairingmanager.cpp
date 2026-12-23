@@ -246,8 +246,8 @@ NvPairingManager::pair(QString appVersion, QString pin, QSslCertificate& serverC
     QByteArray salt = generateRandomBytes(16);
     QByteArray saltedPin = saltPin(salt, pin);
 
-    QByteArray aesKey = QCryptographicHash::hash(saltedPin, hashAlgo).constData();
-    aesKey.truncate(16);
+    // Not .constData(): that stops at the first zero byte, so about 6% of attempts failed as "wrong PIN"
+    QByteArray aesKey = QCryptographicHash::hash(saltedPin, hashAlgo).left(16);
 
     QString getCert = m_Http.openConnectionToString(m_Http.m_BaseUrlHttp,
                                                     "pair",
