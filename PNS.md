@@ -1,9 +1,9 @@
-# PlayNow Stream viewer (PlayNowStreamEngine)
+# CouchOn Stream viewer (PlayNowStreamEngine)
 
 A modified [Moonlight Qt](https://github.com/moonlight-stream/moonlight-qt) 6.2.0 used by
-[PlayNow Stream](https://github.com/kgy9948/PlayNowStream) as its viewer. All changes are on the `playnow-stream` branch.
+[CouchOn Stream](https://github.com/kgy9948/CouchOnStream) as its viewer. All changes are on the `playnow-stream` branch.
 GPL-3.0, like Moonlight. It is not made or endorsed by the Moonlight project; please report problems with it to
-[PlayNow Stream](https://github.com/kgy9948/PlayNowStream/issues).
+[CouchOn Stream](https://github.com/kgy9948/CouchOnStream/issues).
 
 ## What was changed
 - `PlayNowStreamView.exe bridge`: pairing, app list, artwork and quitting as JSON lines over stdin / stdout, without a window

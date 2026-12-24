@@ -1,4 +1,4 @@
-> **This is a modified Moonlight used by PlayNow Stream. See [PNS.md](PNS.md) for what is different.** The original README follows.
+> **This is a modified Moonlight used by CouchOn Stream. See [PNS.md](PNS.md) for what is different.** The original README follows.
 
 # Moonlight PC
 

@@ -151,7 +151,7 @@ QString PnsStream::brand(QString text) const
     if (text.contains("403") && !m_Spec["denied"].toString().isEmpty()) {
         return m_Spec["denied"].toString();
     }
-    return text.replace("Moonlight", "PlayNow Stream");
+    return text.replace("Moonlight", "CouchOn Stream");
 }
 
 void PnsStream::event(QString name, QString detail)

@@ -553,8 +553,8 @@ unix:!macx: {
 win32 {
     RC_ICONS = moonlight.ico
     QMAKE_TARGET_COMPANY = NAMU.LABS
-    QMAKE_TARGET_DESCRIPTION = PlayNow Stream viewer (based on Moonlight)
-    QMAKE_TARGET_PRODUCT = PlayNow Stream
+    QMAKE_TARGET_DESCRIPTION = CouchOn Stream viewer (based on Moonlight)
+    QMAKE_TARGET_PRODUCT = CouchOn Stream
 
     CONFIG -= embed_manifest_exe
     QMAKE_LFLAGS += /MANIFEST:embed /MANIFESTINPUT:$${PWD}/Moonlight.exe.manifest

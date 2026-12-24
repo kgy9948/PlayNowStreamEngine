@@ -10,7 +10,7 @@ ApplicationWindow {
     height: 340
     minimumWidth: 480
     minimumHeight: 280
-    title: (launcher.pcName ? launcher.pcName + " - " : "") + "PlayNow Stream"
+    title: (launcher.pcName ? launcher.pcName + " - " : "") + "CouchOn Stream"
     Material.theme: launcher.light ? Material.Light : Material.Dark
     Material.accent: "#E84A9A"
     Material.background: launcher.light ? "#F7F7F9" : "#17171B"

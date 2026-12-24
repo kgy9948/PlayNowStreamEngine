@@ -10,7 +10,7 @@ NavigableDialog {
     property alias imageSrc: dialogImage.source
 
     property string helpText
-    property string helpUrl : "https://kgy9948.github.io/PlayNowStream/#help"
+    property string helpUrl : "https://kgy9948.github.io/CouchOnStream/#help"
     property string helpTextSeparator : " "
 
     onOpened: {
